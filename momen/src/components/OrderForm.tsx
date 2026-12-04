@@ -3,6 +3,7 @@ import { ORDER_STATUSES, PAYMENT_METHODS } from "@/lib/constants";
 import { fmtDate, toInputDate } from "@/lib/format";
 import { Field, Select } from "./ui";
 import { OrderPurposeFields } from "./OrderPurposeFields";
+import { OutfitRows } from "./OutfitRows";
 import { SubmitButton } from "./SubmitButton";
 
 type Props = {
@@ -21,32 +22,38 @@ export function OrderForm({ action, order, customers, customerId, purpose, measu
     <form action={action} className="card space-y-4 max-w-3xl">
       <div className="grid sm:grid-cols-2 gap-4">
         {customers && <OrderPurposeFields customers={customers} purpose={order?.purpose ?? purpose} customerId={order ? order.customerId : customerId} />}
-        <Field label="Outfit / style *" className="sm:col-span-2">
-          <input name="title" className="input" required placeholder="e.g. Agbada, Kaftan, Senator, 2-piece suit" defaultValue={order?.title} />
-        </Field>
-        <Field label="Description / style details" className="sm:col-span-2">
-          <textarea name="description" rows={3} className="input" defaultValue={order?.description ?? ""} />
-        </Field>
-        <Field label="Fabric">
-          <input name="fabricSource" className="input" list="fabric-sources" placeholder="Customer's fabric / Bought by me" defaultValue={order?.fabricSource ?? ""} />
-          <datalist id="fabric-sources">
-            <option value="Customer brought fabric" />
-            <option value="I bought the fabric" />
-          </datalist>
-        </Field>
-        <Field label="Quantity">
-          <input name="quantity" type="number" min={1} className="input" defaultValue={order?.quantity ?? 1} />
-        </Field>
-        <Field label="Price charged / expected sales (₦)">
-          <input name="price" inputMode="numeric" className="input" defaultValue={order?.price || ""} placeholder="0" />
-        </Field>
+        {isNew ? (
+          <OutfitRows />
+        ) : (
+          <>
+            <Field label="Outfit / style *" className="sm:col-span-2">
+              <input name="title" className="input" required placeholder="e.g. Agbada, Kaftan, Senator, 2-piece suit" defaultValue={order?.title} />
+            </Field>
+            <Field label="Description / style details" className="sm:col-span-2">
+              <textarea name="description" rows={3} className="input" defaultValue={order?.description ?? ""} />
+            </Field>
+            <Field label="Fabric">
+              <input name="fabricSource" className="input" list="fabric-sources" placeholder="Customer's fabric / Bought by me" defaultValue={order?.fabricSource ?? ""} />
+              <datalist id="fabric-sources">
+                <option value="Customer brought fabric" />
+                <option value="I bought the fabric" />
+              </datalist>
+            </Field>
+            <Field label="Quantity">
+              <input name="quantity" type="number" min={1} className="input" defaultValue={order?.quantity ?? 1} />
+            </Field>
+            <Field label="Price charged / expected sales (₦)">
+              <input name="price" inputMode="numeric" className="input" defaultValue={order?.price || ""} placeholder="0" />
+            </Field>
+          </>
+        )}
         <Field label="Status">
           <Select name="status" options={ORDER_STATUSES} defaultValue={order?.status ?? "PENDING"} />
         </Field>
 
         {isNew && (
           <>
-            <Field label="Deposit paid now (₦)">
+            <Field label="Deposit paid now, all outfits (₦)">
               <input name="deposit" inputMode="numeric" className="input" placeholder="0" />
             </Field>
             <Field label="Deposit method">

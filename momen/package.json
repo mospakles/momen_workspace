@@ -19,6 +19,7 @@
   "dependencies": {
     "@prisma/client": "^6.16.0",
     "@vercel/blob": "^2.8.1",
+    "html-to-image": "^1.11.13",
     "next": "15.5.27",
     "react": "19.1.0",
     "react-dom": "19.1.0"

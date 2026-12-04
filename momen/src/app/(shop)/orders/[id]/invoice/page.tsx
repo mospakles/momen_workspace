@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { whatsappLink } from "@/lib/format";
-import { invoiceDue, invoiceNumber, invoiceText, isInHouse, orderTotals } from "@/lib/orders";
+import { invoiceDue, invoiceNumber, isInHouse, orderTotals } from "@/lib/orders";
 import { getBusiness } from "@/lib/settings";
-import { InvoiceDocument } from "@/components/InvoiceDocument";
-import { PrintButton } from "@/components/PrintButton";
+import { InvoiceEditor } from "@/components/InvoiceEditor";
 import { BackLink } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -26,19 +24,11 @@ export default async function OrderInvoicePage({ params }: { params: Promise<{ i
 
   return (
     <div className="max-w-3xl space-y-3">
-      <div className="flex flex-wrap justify-between items-center gap-2 no-print">
+      <div className="no-print">
         <BackLink href={`/orders/${id}`}>Back to order</BackLink>
-        <div className="flex gap-2">
-          {o.customer.phone && (
-            <a href={whatsappLink(o.customer.phone, invoiceText({ shopName: business.name, number, customer: o.customer.name, lines, paid, due, bank }))} target="_blank" className="btn btn-sm">
-              Send on WhatsApp
-            </a>
-          )}
-          <PrintButton />
-        </div>
       </div>
       {!bank.length && <p className="no-print text-xs text-muted">Tip: add your bank account under Business details so it shows on invoices.</p>}
-      <InvoiceDocument business={business} number={number} issued={issued} due={due} billTo={o.customer} lines={lines} paid={paid} />
+      <InvoiceEditor business={business} number={number} issued={issued} due={due} billTo={o.customer} lines={lines} paid={paid} />
     </div>
   );
 }

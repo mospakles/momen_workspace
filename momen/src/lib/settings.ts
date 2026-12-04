@@ -8,9 +8,9 @@ export const BUSINESS_FIELDS = [
   { key: "email", label: "Email", fallback: "" },
   { key: "address", label: "Address", fallback: "" },
   { key: "instagram", label: "Instagram", fallback: process.env.SHOP_INSTAGRAM ?? "" },
-  { key: "bankName", label: "Bank", fallback: "" },
-  { key: "accountName", label: "Account name", fallback: "" },
-  { key: "accountNumber", label: "Account number", fallback: "" },
+  { key: "bankName", label: "Bank", fallback: "Moniepoint" },
+  { key: "accountName", label: "Account name", fallback: "MOMEN CLOTHINGS" },
+  { key: "accountNumber", label: "Account number", fallback: "8147441749" },
   { key: "invoiceDueDays", label: "Invoices due after (days)", fallback: "7" },
   { key: "invoiceNotes", label: "Note at the bottom of invoices", fallback: "Thank you for choosing Momen. Work begins once the deposit is paid." },
 ] as const;

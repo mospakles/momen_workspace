@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
-import { bool, date, int, reqStr, str } from "@/lib/form";
+import { all, bool, date, int, reqStr, str, toInt } from "@/lib/form";
 import { orderTotals, workerKey } from "@/lib/orders";
 import { binCost, binOrder, binPayment } from "@/lib/trash";
 import { removePhoto, storePhoto } from "@/lib/uploads";
@@ -17,7 +17,8 @@ function touch(orderId: number) {
   revalidatePath("/");
 }
 
-function orderData(fd: FormData) {
+/** Everything on an order apart from the outfit itself (shared by all outfits booked together). */
+function sharedData(fd: FormData) {
   const purpose = str(fd, "purpose") ?? "CUSTOMER";
   // A customer order must have a customer; in-house work may name a model / wearer.
   const customerId = int(fd, "customerId");
@@ -28,11 +29,6 @@ function orderData(fd: FormData) {
   return {
     purpose,
     customerId,
-    title: reqStr(fd, "title"),
-    description: str(fd, "description"),
-    fabricSource: str(fd, "fabricSource"),
-    quantity: int(fd, "quantity") ?? 1,
-    price: int(fd, "price") ?? 0,
     status,
     orderDate: date(fd, "orderDate") ?? new Date(),
     fittingDate: date(fd, "fittingDate"),
@@ -45,26 +41,61 @@ function orderData(fd: FormData) {
   };
 }
 
+function orderData(fd: FormData) {
+  return {
+    ...sharedData(fd),
+    title: reqStr(fd, "title"),
+    description: str(fd, "description"),
+    fabricSource: str(fd, "fabricSource"),
+    quantity: int(fd, "quantity") ?? 1,
+    price: int(fd, "price") ?? 0,
+  };
+}
+
 /** readyAt is stamped when an order moves into READY, so "waiting for pickup" can be measured. */
 function readyAt(prev: { status: string; readyAt: Date | null } | null, status: string) {
   if (status !== "READY") return prev?.readyAt ?? null;
   return prev?.status === "READY" ? prev.readyAt : new Date();
 }
 
-export async function createOrder(fd: FormData) {
-  const data = orderData(fd);
-  const order = await db.order.create({ data: { ...data, readyAt: readyAt(null, data.status) } });
+/** The outfits typed on a new order: one entry per row, in the order they were typed. */
+function outfits(fd: FormData) {
+  const [titles, descriptions, fabrics, quantities, prices] = ["title", "description", "fabricSource", "quantity", "price"].map((k) => all(fd, k));
+  const list = titles
+    .map((title, i) => ({
+      title,
+      description: descriptions[i] ?? null,
+      fabricSource: fabrics[i] ?? null,
+      quantity: Math.max(1, toInt(quantities[i] ?? null) ?? 1),
+      price: toInt(prices[i] ?? null) ?? 0,
+    }))
+    .filter((o): o is typeof o & { title: string } => Boolean(o.title));
+  if (!list.length) throw new Error("Add at least one outfit");
+  return list;
+}
 
-  // Optional deposit taken when the order was booked.
-  const deposit = int(fd, "deposit");
-  if (deposit && deposit > 0) {
-    await db.payment.create({
-      data: { orderId: order.id, amount: deposit, paidAt: order.orderDate, method: str(fd, "depositMethod"), note: "Deposit" },
-    });
+/** Books a new order: one per outfit, sharing the customer, dates, status and measurements. */
+export async function createOrder(fd: FormData) {
+  const items = outfits(fd);
+  const shared = sharedData(fd);
+  const orders = await db.$transaction(items.map((item) => db.order.create({ data: { ...shared, ...item, readyAt: readyAt(null, shared.status) } })));
+
+  // A deposit taken at booking covers the outfits in the order typed; anything over goes on the last one.
+  let left = int(fd, "deposit") ?? 0;
+  for (const [i, o] of orders.entries()) {
+    if (left <= 0) break;
+    const amount = i === orders.length - 1 ? left : Math.min(left, o.price);
+    if (amount <= 0) continue;
+    await db.payment.create({ data: { orderId: o.id, amount, paidAt: o.orderDate, method: str(fd, "depositMethod"), note: "Deposit" } });
+    left -= amount;
   }
-  if (order.customerId) revalidatePath(`/customers/${order.customerId}`);
-  touch(order.id);
-  redirect(`/orders/${order.id}`);
+
+  const { customerId, purpose } = orders[0];
+  if (customerId) revalidatePath(`/customers/${customerId}`);
+  revalidatePath("/in-house");
+  orders.forEach((o) => touch(o.id));
+  if (orders.length === 1) redirect(`/orders/${orders[0].id}`);
+  redirect(customerId ? `/customers/${customerId}` : purpose === "CUSTOMER" ? "/orders" : "/in-house");
 }
 
 export async function updateOrder(id: number, fd: FormData) {

@@ -76,31 +76,3 @@ export const invoiceNumber = (orderId: number) => `INV-${String(orderId).padStar
 
 /** When an invoice issued today should be paid, from the "due after (days)" business setting. */
 export const invoiceDue = (issued: Date, dueDays: string) => addDays(issued, Math.max(0, Number(dueDays) || 0));
-
-/** WhatsApp version of an invoice: items, what's paid, balance and where to pay. */
-export function invoiceText(opts: {
-  shopName: string;
-  number: string;
-  customer: string;
-  lines: { title: string; qty: number; amount: number }[];
-  paid: number;
-  due: Date;
-  bank: string[];
-}) {
-  const total = opts.lines.reduce((s, l) => s + l.amount, 0);
-  const balance = Math.max(0, total - opts.paid);
-  const first = opts.customer.trim().split(/\s+/)[0];
-  return [
-    `*${opts.shopName} · Invoice ${opts.number}*`,
-    `Hello ${first}, here is your invoice.`,
-    "",
-    ...opts.lines.map((l) => `• ${l.title}${l.qty > 1 ? ` ×${l.qty}` : ""}: ${money(l.amount)}`),
-    "",
-    `Total: ${money(total)}`,
-    ...(opts.paid ? [`Paid: ${money(opts.paid)}`] : []),
-    `*Balance due: ${money(balance)}* by ${fmtDate(opts.due)}`,
-    ...(opts.bank.length ? ["", "Pay to:", ...opts.bank] : []),
-    "",
-    "Thank you!",
-  ].join("\n");
-}

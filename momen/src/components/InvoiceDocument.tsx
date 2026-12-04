@@ -6,6 +6,8 @@ import { fmtDate, money } from "@/lib/format";
 const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500"], display: "swap" });
 
 export type InvoiceLine = { title: string; detail?: string | null; qty: number; amount: number };
+/** Added under the items: a charge (delivery, express…) is positive, a discount negative. */
+export type InvoiceAdjustment = { label: string; amount: number };
 
 const Label = ({ children }: { children: React.ReactNode }) => (
   <div className="text-[9px] font-medium uppercase tracking-[0.3em] text-neutral-400 mb-2">{children}</div>
@@ -19,7 +21,9 @@ export function InvoiceDocument({
   due,
   billTo,
   lines,
+  adjustments = [],
   paid,
+  note,
 }: {
   business: Business;
   number: string;
@@ -27,9 +31,14 @@ export function InvoiceDocument({
   due: Date;
   billTo: { name: string; phone?: string | null; email?: string | null; address?: string | null };
   lines: InvoiceLine[];
+  adjustments?: InvoiceAdjustment[];
   paid: number;
+  /** Replaces the business's usual invoice note. */
+  note?: string;
 }) {
-  const total = lines.reduce((s, l) => s + l.amount, 0);
+  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+  const total = Math.max(0, subtotal + adjustments.reduce((s, a) => s + a.amount, 0));
+  const notes = note ?? business.invoiceNotes;
   const balance = Math.max(0, total - paid);
   const settled = balance === 0;
   const hasBank = Boolean(business.bankName || business.accountName || business.accountNumber);
@@ -101,7 +110,16 @@ export function InvoiceDocument({
 
       <div className="flex justify-end mt-6">
         <dl className="w-full max-w-[17rem] text-sm">
-          <div className="flex justify-between py-1.5"><dt className="text-neutral-500">Subtotal</dt><dd className="tabular-nums">{money(total)}</dd></div>
+          <div className="flex justify-between py-1.5"><dt className="text-neutral-500">Subtotal</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
+          {adjustments.map((a, i) => (
+            <div key={i} className="flex justify-between gap-4 py-1.5">
+              <dt className="text-neutral-500">{a.label}</dt>
+              <dd className="tabular-nums whitespace-nowrap">{a.amount < 0 ? `−${money(-a.amount)}` : money(a.amount)}</dd>
+            </div>
+          ))}
+          {adjustments.length > 0 && (
+            <div className="flex justify-between py-1.5 border-t border-neutral-200 mt-1"><dt className="text-neutral-500">Total</dt><dd className="tabular-nums">{money(total)}</dd></div>
+          )}
           {paid > 0 && (
             <div className="flex justify-between py-1.5"><dt className="text-neutral-500">Paid</dt><dd className="tabular-nums">−{money(paid)}</dd></div>
           )}
@@ -112,7 +130,7 @@ export function InvoiceDocument({
         </dl>
       </div>
 
-      {(hasBank || business.invoiceNotes) && (
+      {(hasBank || notes) && (
         <section className={`grid gap-8 mt-14 text-[13px] ${hasBank ? "sm:grid-cols-2" : ""}`}>
           {hasBank && (
             <div>
@@ -124,10 +142,10 @@ export function InvoiceDocument({
               </div>
             </div>
           )}
-          {business.invoiceNotes && (
+          {notes && (
             <div>
               <Label>Note</Label>
-              <p className="text-neutral-500 whitespace-pre-line leading-relaxed">{business.invoiceNotes}</p>
+              <p className="text-neutral-500 whitespace-pre-line leading-relaxed">{notes}</p>
             </div>
           )}
         </section>

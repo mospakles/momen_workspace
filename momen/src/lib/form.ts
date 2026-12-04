@@ -13,11 +13,20 @@ export function reqStr(fd: FormData, key: string): string {
   return v;
 }
 
-export function int(fd: FormData, key: string): number | null {
-  const v = str(fd, key);
+/** "₦25,000" → 25000; blank or not a number → null. */
+export function toInt(v: string | null): number | null {
   if (v === null) return null;
   const n = Math.round(Number(v.replace(/[,₦\s]/g, "")));
   return Number.isFinite(n) ? n : null;
+}
+
+export function int(fd: FormData, key: string): number | null {
+  return toInt(str(fd, key));
+}
+
+/** Every value sent under a repeated field name, trimmed; blanks become null. */
+export function all(fd: FormData, key: string): (string | null)[] {
+  return fd.getAll(key).map((v) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null));
 }
 
 export function date(fd: FormData, key: string): Date | null {
