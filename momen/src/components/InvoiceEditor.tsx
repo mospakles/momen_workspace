@@ -94,7 +94,10 @@ export function InvoiceEditor({
     setMessage(null);
     setSaved(false);
     setPending(null);
-    const phone = Boolean(navigator.canShare?.({ files: [new File([""], "invoice.png", { type: "image/png" })] }));
+    // Only phones and tablets get the share sheet. Desktop Chrome and Safari can share files too, but the
+    // computer's share sheet doesn't list WhatsApp, so a computer saves and copies the picture instead.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const phone = touch && Boolean(navigator.canShare?.({ files: [new File([""], "invoice.png", { type: "image/png" })] }));
     const picture = snapshot();
     // Copying has to start inside the tap, so it is handed the picture while it is still being made.
     const copying = phone || typeof ClipboardItem === "undefined" ? null : navigator.clipboard?.write([new ClipboardItem({ "image/png": picture })]).then(() => true, () => false);
