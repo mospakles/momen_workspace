@@ -55,7 +55,7 @@ export function receiptText(o: Order & { customer: Customer | null; payments: Pa
   return lines.join("\n");
 }
 
-const STARTED = ["CUTTING", "SEWING", "FITTING", "READY"];
+const STARTED = ["MATERIAL", "CUTTING", "SEWING", "READY", "FITTING"];
 
 /** Work has started on a customer order but nothing has been paid. */
 export function needsDeposit(o: Order & { payments: Payment[] }) {

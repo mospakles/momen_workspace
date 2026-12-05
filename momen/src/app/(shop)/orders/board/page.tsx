@@ -23,13 +23,13 @@ export default async function BoardPage() {
         subtitle="Every outfit in progress, by stage. Use the arrows to move one along."
         actions={<Link href="/orders" className="btn">List view</Link>}
       />
-      <div className="flex gap-3 overflow-x-auto pb-4 -mx-4 px-4 snap-x lg:grid lg:grid-cols-5 lg:overflow-visible lg:mx-0 lg:px-0">
+      <div className="flex gap-3 overflow-x-auto pb-4 -mx-4 px-4 snap-x xl:grid xl:grid-cols-6 xl:overflow-visible xl:mx-0 xl:px-0">
         {OPEN_STATUSES.map((status, i) => {
           const column = orders.filter((o) => o.status === status);
           const prev = OPEN_STATUSES[i - 1];
           const next = OPEN_STATUSES[i + 1] ?? "DELIVERED";
           return (
-            <section key={status} className="w-64 shrink-0 lg:w-auto lg:min-w-0 snap-start rounded-xl bg-paper/60 border border-line p-2">
+            <section key={status} className="w-64 shrink-0 xl:w-auto xl:min-w-0 snap-start rounded-xl bg-paper/60 border border-line p-2">
               <h2 className="text-sm font-semibold px-1 py-1 flex justify-between">
                 {labelFor(ORDER_STATUSES, status)} <span className="text-muted font-normal">{column.length}</span>
               </h2>

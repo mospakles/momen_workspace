@@ -70,7 +70,7 @@ export default async function TodayPage() {
   const overdue = openOrders.filter((o) => o.dueDate && o.dueDate < today);
   const dueSoon = openOrders.filter((o) => o.dueDate && o.dueDate >= today && o.dueDate < weekAhead);
   const fittings = openOrders.filter((o) => o.fittingDate && o.fittingDate >= today && o.fittingDate < weekAhead);
-  // Waiting for pickup, longest first; 7+ days is flagged.
+  // Ready and waiting for the customer to come in, longest first; 7+ days is flagged.
   const ready = openOrders
     .filter((o) => o.status === "READY" && o.customer && o.purpose === "CUSTOMER")
     .map((o) => ({ o, days: o.readyAt ? -daysUntil(o.readyAt) : 0 }))
@@ -142,9 +142,9 @@ export default async function TodayPage() {
           <TaskList tasks={tasks} />
         </Section>
 
-        <Section title="Ready for pickup">
+        <Section title="Ready, waiting for the customer">
           {ready.length === 0 ? (
-            <Empty>Nothing waiting for pickup.</Empty>
+            <Empty>Nothing waiting for a customer to come in.</Empty>
           ) : (
             <ul className="divide-y divide-line/60">
               {ready.map(({ o, days }) => {

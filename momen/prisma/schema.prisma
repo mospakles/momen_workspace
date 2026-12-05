@@ -54,12 +54,12 @@ model Order {
   fabricSource  String? // "Customer's fabric" / "Bought by me"
   quantity      Int              @default(1)
   price         Int              @default(0) // agreed amount charged to the customer
-  status        String           @default("PENDING") // PENDING, CUTTING, SEWING, FITTING, READY, DELIVERED, CANCELLED
+  status        String           @default("PENDING") // PENDING, MATERIAL, CUTTING, SEWING, READY, FITTING, DELIVERED, CANCELLED
   orderDate     DateTime         @default(now())
   fittingDate   DateTime?
   dueDate       DateTime?
   deliveredAt   DateTime?
-  readyAt       DateTime? // when it last became READY, to spot outfits waiting too long for pickup
+  readyAt       DateTime? // when it last became READY, to spot outfits waiting too long for the customer
   fitNotes      String? // comments about the fit
   problems      String? // anything that went wrong on this order
   notes         String?

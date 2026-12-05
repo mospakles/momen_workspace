@@ -52,7 +52,7 @@ function orderData(fd: FormData) {
   };
 }
 
-/** readyAt is stamped when an order moves into READY, so "waiting for pickup" can be measured. */
+/** readyAt is stamped when an order moves into READY, so how long a customer keeps it waiting can be measured. */
 function readyAt(prev: { status: string; readyAt: Date | null } | null, status: string) {
   if (status !== "READY") return prev?.readyAt ?? null;
   return prev?.status === "READY" ? prev.readyAt : new Date();

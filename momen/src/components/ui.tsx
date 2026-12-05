@@ -15,6 +15,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 const STATUS_COLORS: Record<string, string> = {
   PENDING: "bg-stone-100 text-stone-700",
+  MATERIAL: "bg-orange-100 text-orange-800",
   CUTTING: "bg-sky-100 text-sky-800",
   SEWING: "bg-indigo-100 text-indigo-800",
   FITTING: "bg-amber-100 text-amber-800",

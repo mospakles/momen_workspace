@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Today", icon: "☀︎" },
+  { href: "/dashboard", label: "Dashboard", icon: "◔" },
   { href: "/orders", label: "Orders", icon: "✂︎" },
   { href: "/customers", label: "Customers", icon: "☺︎" },
   { href: "/in-house", label: "In-house", icon: "✦" },
@@ -17,7 +18,8 @@ const LINKS = [
 ];
 
 // The bottom bar on phones only has room for the most-used five.
-const MOBILE = ["/", "/orders", "/customers", "/expenses", "/reports"];
+// Reports is reached from the dashboard on phones.
+const MOBILE = ["/", "/dashboard", "/orders", "/customers", "/expenses"];
 
 export function Nav() {
   const path = usePathname();

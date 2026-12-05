@@ -1,9 +1,10 @@
 export const ORDER_STATUSES = [
   { value: "PENDING", label: "Pending" },
+  { value: "MATERIAL", label: "Material bought" },
   { value: "CUTTING", label: "Cutting" },
   { value: "SEWING", label: "Sewing" },
+  { value: "READY", label: "Ready" },
   { value: "FITTING", label: "Fitting" },
-  { value: "READY", label: "Ready for pickup" },
   { value: "DELIVERED", label: "Delivered" },
   { value: "CANCELLED", label: "Cancelled" },
 ] as const;
@@ -16,7 +17,8 @@ export const ORDER_PURPOSES = [
   { value: "RTW", label: "Ready-to-wear stock" },
 ] as const;
 
-export const OPEN_STATUSES = ["PENDING", "CUTTING", "SEWING", "FITTING", "READY"];
+// In the order work goes: sewn outfits are Ready, then the customer comes for the Fitting, then it's Delivered.
+export const OPEN_STATUSES = ["PENDING", "MATERIAL", "CUTTING", "SEWING", "READY", "FITTING"];
 
 export const ORDER_COST_CATEGORIES = [
   { value: "TAILOR", label: "Tailor pay" },

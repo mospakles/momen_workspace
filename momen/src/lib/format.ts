@@ -103,7 +103,7 @@ export function reminderText(name: string, balance: number, outfits: string[]) {
 export function readyText(name: string, outfit: string, balance: number) {
   const first = name.trim().split(/\s+/)[0];
   const pay = balance > 0 ? ` The balance is ${money(balance)}.` : "";
-  return `Hello ${first}! Good news: your ${outfit} is ready for pickup.${pay} Let me know when you'll come by. Thank you!`;
+  return `Hello ${first}! Good news: your ${outfit} is ready! Come in to try it on.${pay} Let me know when you'll come by. Thank you!`;
 }
 
 export function birthdayText(name: string) {
